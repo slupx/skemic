@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Eye, EyeOff } from 'lucide-react';
-import { Navigate, useNavigate } from 'react-router';
+import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import { Logo } from '../components/Logo';
 import { apiFetch } from '../lib/api';
 import { authClient } from '../lib/auth-client';
@@ -11,8 +11,19 @@ interface AuthConfig {
   emailPasswordEnabled: boolean;
 }
 
+function resolveSafeNextPath(raw: string | null): string {
+  if (!raw) return '/';
+  // Strictly allow same-origin relative paths (blocks //evil.com or https://...)
+  if (raw.startsWith('/') && !raw.startsWith('//')) {
+    return raw;
+  }
+  return '/';
+}
+
 export function LoginPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const nextPath = resolveSafeNextPath(searchParams.get('next'));
   const { data: session, isPending } = authClient.useSession();
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [name, setName] = useState('');
@@ -28,7 +39,7 @@ export function LoginPage() {
   });
 
   if (!isPending && session) {
-    return <Navigate to="/" replace />;
+    return <Navigate to={nextPath} replace />;
   }
 
   async function handleGoogleSignIn() {
@@ -37,7 +48,7 @@ export function LoginPage() {
     try {
       const result = await authClient.signIn.social({
         provider: 'google',
-        callbackURL: window.location.origin + '/',
+        callbackURL: window.location.origin + nextPath,
       });
       if (result?.error) {
         setError(result.error.message ?? 'Google sign-in failed');
@@ -77,7 +88,7 @@ export function LoginPage() {
           return;
         }
       }
-      navigate('/', { replace: true });
+      navigate(nextPath, { replace: true });
     } catch {
       setError('Authentication request failed. Is the API server running?');
       setSubmitting(false);

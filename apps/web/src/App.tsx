@@ -1,8 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { ProtectedRoute } from './components/ProtectedRoute';
-import { DashboardPlaceholderPage } from './pages/DashboardPlaceholderPage';
+import { DashboardPage } from './pages/DashboardPage';
+import { InvitePage } from './pages/InvitePage';
 import { LoginPage } from './pages/LoginPage';
+import { ProjectPage } from './pages/ProjectPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -23,7 +25,23 @@ export function App() {
             path="/"
             element={
               <ProtectedRoute>
-                <DashboardPlaceholderPage />
+                <DashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/projects/:id"
+            element={
+              <ProtectedRoute>
+                <ProjectPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/invite/:token"
+            element={
+              <ProtectedRoute>
+                <InvitePage />
               </ProtectedRoute>
             }
           />
