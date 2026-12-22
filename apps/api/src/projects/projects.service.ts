@@ -5,21 +5,23 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import type {
-  AcceptInviteResponseDTO,
-  CanvasEdge,
-  CanvasNode,
-  CanvasNodeType,
-  CanvasStateDTO,
-  InvitePreviewDTO,
-  InviteRole,
-  ProjectDetailDTO,
-  ProjectInviteDTO,
-  ProjectMemberDTO,
-  ProjectRole,
-  ProjectSummaryDTO,
+import {
+  renderCanvasPreviewSvg,
+  type AcceptInviteResponseDTO,
+  type CanvasEdge,
+  type CanvasNode,
+  type CanvasNodeType,
+  type CanvasStateDTO,
+  type InvitePreviewDTO,
+  type InviteRole,
+  type ProjectDetailDTO,
+  type ProjectInviteDTO,
+  type ProjectMemberDTO,
+  type ProjectRole,
+  type ProjectSummaryDTO,
+  type SvgTheme,
 } from '@skemic/shared';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { DRIZZLE_DB } from '../db/database.module.js';
 import type { Database } from '../db/index.js';
@@ -652,5 +654,34 @@ export class ProjectsService {
     }
 
     return { savedAt: now.toISOString() };
+  }
+
+  async getProjectPreviewSvg(
+    projectId: string,
+    userId: string,
+    theme: SvgTheme,
+  ): Promise<{ svg: string; etag: string }> {
+    await this.requireRole(projectId, userId, ['owner', 'editor', 'viewer']);
+
+    const [row] = await this.db
+      .select({
+        canvasState: projects.canvasState,
+        updatedAt: projects.updatedAt,
+      })
+      .from(projects)
+      .where(eq(projects.id, projectId))
+      .limit(1);
+
+    if (!row) {
+      throw new NotFoundException('Project not found');
+    }
+
+    const svg = renderCanvasPreviewSvg(row.canvasState ?? { nodes: [], edges: [] }, theme);
+    const hash = createHash('sha256')
+      .update(`${row.updatedAt.toISOString()}:${theme}:${svg.length}`)
+      .digest('base64url')
+      .slice(0, 20);
+
+    return { svg, etag: `"${hash}"` };
   }
 }

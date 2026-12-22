@@ -489,3 +489,113 @@ export function renderFrameToSvg(
     `</svg>`,
   ].join('');
 }
+
+/**
+ * Renders an auto-fitted preview SVG of the entire whiteboard canvas
+ * for authenticated Dashboard project cards.
+ */
+export function renderCanvasPreviewSvg(
+  canvas: CanvasStateDTO,
+  theme: SvgTheme = 'light',
+): string {
+  const isDark = theme === 'dark';
+  const bg = isDark ? '#131317' : '#FAFAFA';
+  const dotColor = isDark ? '#26262E' : '#E4E4E8';
+  const arrowStroke = isDark ? '#52525E' : '#B8B8C2';
+  const frameStroke = isDark ? '#32323C' : '#D4D4D8';
+
+  if (canvas.nodes.length === 0) {
+    return [
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice">`,
+      `<defs>`,
+      `<pattern id="prev-dots" width="24" height="24" patternUnits="userSpaceOnUse">`,
+      `<circle cx="12" cy="12" r="1.4" fill="${dotColor}"/>`,
+      `</pattern>`,
+      `</defs>`,
+      `<rect width="480" height="240" fill="${bg}"/>`,
+      `<rect width="480" height="240" fill="url(#prev-dots)"/>`,
+      `</svg>`,
+    ].join('');
+  }
+
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+
+  for (const n of canvas.nodes) {
+    const b = getNodeBounds(n);
+    if (b.x < minX) minX = b.x;
+    if (b.y < minY) minY = b.y;
+    if (b.x + b.w > maxX) maxX = b.x + b.w;
+    if (b.y + b.h > maxY) maxY = b.y + b.h;
+  }
+
+  const pad = 48;
+  const contentW = Math.max(1, maxX - minX) + pad * 2;
+  const contentH = Math.max(1, maxY - minY) + pad * 2;
+
+  // Keep a pleasant minimum canvas area (~16:9) so small diagrams aren't over-magnified
+  const targetW = Math.max(contentW, 560);
+  const targetH = Math.max(contentH, 300);
+  const offsetX = minX - pad - (targetW - contentW) / 2;
+  const offsetY = minY - pad - (targetH - contentH) / 2;
+
+  const vw = Math.round(targetW);
+  const vh = Math.round(targetH);
+
+  const nodeMap = new Map(canvas.nodes.map((n) => [n.id, n]));
+
+  const framesMarkup = canvas.nodes
+    .filter((n) => n.type === 'frame')
+    .map((n) => {
+      const b = getNodeBounds(n);
+      const x = b.x - offsetX;
+      const y = b.y - offsetY;
+      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${b.w}" height="${b.h}" rx="14" fill="none" stroke="${frameStroke}" stroke-width="1.5" stroke-dasharray="6 5"/>`;
+    })
+    .join('');
+
+  const edgesMarkup = canvas.edges
+    .map((e) => renderEdgeSvg(e, nodeMap, offsetX, offsetY, theme))
+    .join('');
+
+  const nodesMarkup = canvas.nodes
+    .filter((n) => n.type !== 'frame')
+    .map((n) => {
+      switch (n.type) {
+        case 'erd':
+          return renderErdNodeSvg(n, offsetX, offsetY, theme);
+        case 'shape':
+          return renderShapeNodeSvg(n, offsetX, offsetY, theme);
+        case 'sticky':
+          return renderStickyNodeSvg(n, offsetX, offsetY, theme);
+        case 'text':
+          return renderTextNodeSvg(n, offsetX, offsetY, theme);
+        default:
+          return '';
+      }
+    })
+    .join('');
+
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vw} ${vh}" preserveAspectRatio="xMidYMid meet">`,
+    `<defs>`,
+    `<pattern id="prev-dots" width="26" height="26" patternUnits="userSpaceOnUse">`,
+    `<circle cx="13" cy="13" r="1.5" fill="${dotColor}"/>`,
+    `</pattern>`,
+    `<filter id="card-shadow" x="-10%" y="-10%" width="125%" height="130%">`,
+    `<feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000000" flood-opacity="${isDark ? '0.4' : '0.07'}"/>`,
+    `</filter>`,
+    `<marker id="skemic-chevron" viewBox="0 0 12 12" refX="9.5" refY="6" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse">`,
+    `<path d="M 2.5 2.2 L 9.5 6 L 2.5 9.8" fill="none" stroke="${arrowStroke}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>`,
+    `</marker>`,
+    `</defs>`,
+    `<rect width="${vw}" height="${vh}" fill="${bg}"/>`,
+    `<rect width="${vw}" height="${vh}" fill="url(#prev-dots)"/>`,
+    framesMarkup,
+    edgesMarkup,
+    nodesMarkup,
+    `</svg>`,
+  ].join('');
+}

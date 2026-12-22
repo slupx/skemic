@@ -9,6 +9,7 @@ import { ShareModal } from "../components/ShareModal";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { apiFetch } from "../lib/api";
 import { authClient } from "../lib/auth-client";
+import { useThemeStore } from "../store/theme-store";
 
 function formatDate(iso: string): string {
   const date = new Date(iso);
@@ -18,6 +19,7 @@ function formatDate(iso: string): string {
 export function DashboardPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const theme = useThemeStore((s) => s.theme);
   const [createOpen, setCreateOpen] = useState(false);
   const [newProjectName, setNewProjectName] = useState("New Project");
   const [shareProjectId, setShareProjectId] = useState<string | null>(null);
@@ -185,8 +187,14 @@ export function DashboardPage() {
                 }}
                 className="group relative flex flex-col bg-white dark:bg-[#18181d] shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:shadow-[0_6px_20px_rgba(0,0,0,0.06)] border border-neutral-200/80 hover:border-neutral-300/90 dark:border-neutral-800 dark:hover:border-neutral-700 rounded-2xl overflow-hidden transition cursor-pointer"
               >
-                {/* Preview area */}
-                <div className="relative bg-[#FAFAFA]/70 dark:bg-[#131317] border-neutral-100 dark:border-neutral-800 border-b h-32">
+                {/* Live SVG Preview area */}
+                <div className="relative bg-[#FAFAFA] dark:bg-[#131317] border-neutral-100 dark:border-neutral-800 border-b h-36 overflow-hidden">
+                  <img
+                    src={`/api/projects/${project.id}/preview.svg?theme=${theme}&v=${encodeURIComponent(project.updatedAt)}`}
+                    alt={`${project.name} preview`}
+                    loading="lazy"
+                    className="w-full h-full object-contain select-none"
+                  />
                   <div className="top-2.5 right-2.5 absolute flex items-center gap-1 opacity-0 focus-within:opacity-100 group-hover:opacity-100 transition">
                     <button
                       type="button"
