@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #ff1249;
+  --color-brand-hover: #e00e3f;
+  --font-sans:
+    Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.bg-dot-grid {
+  background-color: #fafafa;
+  background-image: radial-gradient(circle, #e7e7eb 2px, transparent 2px);
+  background-size: 28px 28px;
+}

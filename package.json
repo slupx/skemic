@@ -1,0 +1,26 @@
+{
+  "name": "skemic",
+  "private": true,
+  "packageManager": "pnpm@10.24.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @skemic/api --filter @skemic/web dev",
+    "dev:api": "pnpm --filter @skemic/api dev",
+    "dev:web": "pnpm --filter @skemic/web dev",
+    "build": "pnpm --filter @skemic/shared build && pnpm --filter @skemic/api build && pnpm --filter @skemic/web build",
+    "typecheck": "pnpm -r typecheck",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down",
+    "db:push": "pnpm --filter @skemic/api db:push",
+    "db:generate": "pnpm --filter @skemic/api db:generate",
+    "db:migrate": "pnpm --filter @skemic/api db:migrate",
+    "db:studio": "pnpm --filter @skemic/api db:studio"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}
