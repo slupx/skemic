@@ -1,0 +1,30 @@
+FROM node:22-alpine AS builder
+WORKDIR /app
+
+RUN corepack enable && corepack prepare pnpm@10.24.0 --activate
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
+COPY packages/shared/package.json ./packages/shared/
+COPY apps/api/package.json ./apps/api/
+
+RUN pnpm install --frozen-lockfile --filter @skemic/shared... --filter @skemic/api...
+
+COPY packages/shared ./packages/shared
+COPY apps/api ./apps/api
+
+RUN pnpm --filter @skemic/shared build && pnpm --filter @skemic/api build
+RUN pnpm --filter @skemic/api --prod deploy --legacy /prod/api
+
+FROM node:22-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+
+COPY --from=builder /prod/api ./
+COPY --from=builder /app/apps/api/dist ./dist
+COPY --from=builder /app/apps/api/drizzle ./drizzle
+
+RUN chown -R node:node /app
+USER node
+
+EXPOSE 3001
+CMD ["node", "dist/main.js"]

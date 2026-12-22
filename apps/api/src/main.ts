@@ -22,12 +22,19 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bodyParser: false });
   const expressApp = app.getHttpAdapter().getInstance();
 
+  const isProduction = process.env.NODE_ENV === 'production';
   const frontendUrl = process.env.FRONTEND_URL ?? 'http://localhost:5173';
-  const allowedOrigins = new Set([
-    frontendUrl,
-    'http://localhost:5173',
-    'http://127.0.0.1:5173',
-  ]);
+  const baseUrl = process.env.BETTER_AUTH_URL ?? frontendUrl;
+  const allowedOrigins = new Set(
+    isProduction
+      ? [frontendUrl, baseUrl]
+      : [frontendUrl, baseUrl, 'http://localhost:5173', 'http://127.0.0.1:5173'],
+  );
+
+  if (isProduction) {
+    // Trust X-Forwarded-For / X-Forwarded-Proto from host reverse proxy + web gateway
+    expressApp.set('trust proxy', 2);
+  }
 
   app.enableCors({
     origin: (
@@ -76,9 +83,10 @@ async function bootstrap() {
   collabService.attachToServer(app.getHttpServer(), allowedOrigins);
 
   const port = Number(process.env.API_PORT ?? 3001);
-  // Bind strictly to loopback in local dev/testing
-  await app.listen(port, '127.0.0.1');
-  console.log(`[skemic-api] Listening on http://127.0.0.1:${port} (WS /collab)`);
+  // Default to loopback locally; Docker Compose sets API_HOST=0.0.0.0 on the private bridge network
+  const host = process.env.API_HOST ?? '127.0.0.1';
+  await app.listen(port, host);
+  console.log(`[skemic-api] Listening on http://${host}:${port} (WS /collab)`);
 }
 
 bootstrap().catch((err: unknown) => {

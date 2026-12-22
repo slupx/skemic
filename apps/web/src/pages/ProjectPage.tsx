@@ -20,8 +20,6 @@ export function ProjectPage() {
 
   const connectCollab = useCanvasStore((s) => s.connectCollab);
   const disconnectCollab = useCanvasStore((s) => s.disconnectCollab);
-  const collabStatus = useCanvasStore((s) => s.collabStatus);
-  const synced = useCanvasStore((s) => s.synced);
   const collaborators = useCanvasStore((s) => s.collaborators);
 
   const { data: me } = useQuery({
@@ -193,39 +191,9 @@ export function ProjectPage() {
 
       {/* Top-right floating panel */}
       <div className="top-4 right-4 z-20 fixed flex items-center gap-1 bg-white/95 dark:bg-[#18181d]/95 shadow-xs backdrop-blur-xs p-1.5 border border-neutral-200/80 dark:border-neutral-800 rounded-2xl">
-        {/* Live CRDT sync status */}
-        <div
-          title={
-            collabStatus === "connected" && synced
-              ? "Live collaboration connected"
-              : collabStatus === "disconnected"
-                ? "Reconnecting..."
-                : "Connecting..."
-          }
-          className="flex items-center gap-1.5 px-2 h-8 font-medium text-neutral-500 dark:text-neutral-400 text-xs"
-        >
-          <span
-            className={`h-2 w-2 rounded-full ${
-              collabStatus === "connected" && synced
-                ? "bg-emerald-500"
-                : collabStatus === "disconnected"
-                  ? "bg-red-500"
-                  : "bg-amber-400 animate-pulse"
-            }`}
-          />
-          <span>
-            {collabStatus === "connected" && synced
-              ? "Live"
-              : collabStatus === "disconnected"
-                ? "Offline"
-                : "Syncing"}
-          </span>
-        </div>
-
         {/* Active collaborator avatar stack */}
         {activePeers.length > 0 && (
           <>
-            <div className="bg-neutral-200/80 dark:bg-neutral-700/80 w-px h-4" />
             <div className="flex items-center -space-x-1.5 px-1.5">
               {activePeers.slice(0, 4).map((peer) =>
                 peer.image ? (
@@ -255,10 +223,9 @@ export function ProjectPage() {
                 </div>
               )}
             </div>
+            <div className="bg-neutral-200/80 dark:bg-neutral-700/80 w-px h-4" />
           </>
         )}
-
-        <div className="bg-neutral-200/80 dark:bg-neutral-700/80 w-px h-4" />
 
         <button
           type="button"

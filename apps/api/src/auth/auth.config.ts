@@ -27,7 +27,11 @@ const baseUrl = process.env.BETTER_AUTH_URL ?? frontendUrl;
 const isProduction = process.env.NODE_ENV === 'production';
 
 const trustedOrigins = Array.from(
-  new Set([frontendUrl, 'http://localhost:5173', 'http://127.0.0.1:5173']),
+  new Set(
+    isProduction
+      ? [frontendUrl, baseUrl]
+      : [frontendUrl, baseUrl, 'http://localhost:5173', 'http://127.0.0.1:5173'],
+  ),
 );
 
 // TODO(security): Add MFA and leaked-password detection before production launch.
