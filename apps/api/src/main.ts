@@ -85,12 +85,7 @@ async function bootstrap() {
   expressApp.use(express.json({ limit: '2mb' }));
   expressApp.use(express.urlencoded({ extended: true, limit: '2mb' }));
 
-  const collabService = app.get(CollabService);
-  collabService.attachToServer(app.getHttpServer(), allowedOrigins);
-
-  // Initialize Nest routes first so SPA static/fallback middleware runs only for non-API paths
-  await app.init();
-
+  // Serve built React SPA before NestJS's 404 handler (skipping /api, /collab, /embed)
   const staticDir = process.env.STATIC_DIR ?? resolve(process.cwd(), 'public');
   const indexHtml = resolve(staticDir, 'index.html');
   if (existsSync(indexHtml)) {
@@ -103,8 +98,9 @@ async function bootstrap() {
     );
     expressApp.use(express.static(staticDir, { index: false }));
 
-    expressApp.get('/{*splat}', (req: Request, res: Response, next: NextFunction) => {
+    expressApp.use((req: Request, res: Response, next: NextFunction) => {
       if (
+        req.method !== 'GET' ||
         req.path.startsWith('/api/') ||
         req.path === '/api' ||
         req.path.startsWith('/collab') ||
@@ -117,6 +113,9 @@ async function bootstrap() {
     });
     console.log(`[skemic-api] Serving frontend SPA from ${staticDir}`);
   }
+
+  const collabService = app.get(CollabService);
+  collabService.attachToServer(app.getHttpServer(), allowedOrigins);
 
   const port = Number(process.env.API_PORT ?? 3001);
   // Default to loopback locally; Docker Compose sets API_HOST=0.0.0.0 on the private bridge network
