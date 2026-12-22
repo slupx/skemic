@@ -339,7 +339,7 @@ export function ShareModal({
         {error && (
           <div
             role="alert"
-            className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+            className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300"
           >
             {error}
           </div>
@@ -347,7 +347,7 @@ export function ShareModal({
 
         {isLoading || !data ? (
           <div className="flex items-center justify-center py-10">
-            <div className="h-6 w-6 animate-spin rounded-full border-2 border-neutral-300 border-t-brand" />
+            <div className="h-6 w-6 animate-spin rounded-full border-2 border-neutral-300 border-t-brand dark:border-neutral-700" />
           </div>
         ) : (
           <div className="space-y-5">
@@ -432,7 +432,7 @@ export function ShareModal({
                             title={isSelf ? 'Leave project' : 'Remove member'}
                             onClick={() => removeMemberMutation.mutate(member.userId)}
                             disabled={removeMemberMutation.isPending}
-                            className="cursor-pointer rounded-lg p-1.5 text-neutral-400 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                            className="cursor-pointer rounded-lg p-1.5 text-neutral-400 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50 dark:hover:bg-red-950/60 dark:hover:text-red-400"
                           >
                             <UserMinus className="h-3.5 w-3.5" />
                           </button>

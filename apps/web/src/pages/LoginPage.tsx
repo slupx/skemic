@@ -144,8 +144,8 @@ export function LoginPage() {
 
         {authConfig?.googleEnabled === false && (
           <p className="mt-2 text-center text-[11px] text-neutral-400">
-            Configure <code className="rounded bg-neutral-100 px-1 py-0.5">GOOGLE_CLIENT_ID</code> in{' '}
-            <code className="rounded bg-neutral-100 px-1 py-0.5">.env</code>
+            Configure <code className="rounded bg-neutral-100 px-1 py-0.5 dark:bg-neutral-800 dark:text-neutral-300">GOOGLE_CLIENT_ID</code> in{' '}
+            <code className="rounded bg-neutral-100 px-1 py-0.5 dark:bg-neutral-800 dark:text-neutral-300">.env</code>
           </p>
         )}
 

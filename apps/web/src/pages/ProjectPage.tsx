@@ -88,7 +88,7 @@ export function ProjectPage() {
   if (detailLoading) {
     return (
       <div className="flex justify-center items-center bg-dot-grid min-h-screen">
-        <div className="border-2 border-neutral-300 border-t-brand rounded-full w-7 h-7 animate-spin" />
+        <div className="border-2 border-neutral-300 dark:border-neutral-700 border-t-brand rounded-full w-7 h-7 animate-spin" />
       </div>
     );
   }
