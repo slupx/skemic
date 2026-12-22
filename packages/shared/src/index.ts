@@ -1,4 +1,5 @@
 export * from './canvas.js';
+export * from './svg-renderer.js';
 
 export type ProjectRole = 'owner' | 'editor' | 'viewer';
 export type InviteRole = 'editor' | 'viewer';

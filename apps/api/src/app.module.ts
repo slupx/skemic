@@ -4,6 +4,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from './auth/auth.module.js';
 import { CollabModule } from './collab/collab.module.js';
 import { DatabaseModule } from './db/database.module.js';
+import { FramesModule } from './frames/frames.module.js';
 import { HealthController } from './health/health.controller.js';
 import { ProjectsModule } from './projects/projects.module.js';
 
@@ -18,6 +19,7 @@ import { ProjectsModule } from './projects/projects.module.js';
     DatabaseModule,
     AuthModule,
     ProjectsModule,
+    FramesModule,
     CollabModule,
   ],
   controllers: [HealthController],

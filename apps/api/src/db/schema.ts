@@ -116,6 +116,21 @@ export const projectInvites = pgTable('project_invites', {
   revokedAt: timestamp('revoked_at'),
 });
 
+// Stage 5: Pre-rendered public Frame SVG exports for live README embeds
+export const frameExports = pgTable('frame_exports', {
+  publicId: text('public_id').primaryKey(),
+  projectId: uuid('project_id')
+    .notNull()
+    .references(() => projects.id, { onDelete: 'cascade' }),
+  frameNodeId: text('frame_node_id').notNull(),
+  title: text('title').notNull(),
+  svgLight: text('svg_light').notNull(),
+  svgDark: text('svg_dark').notNull(),
+  etagLight: text('etag_light').notNull(),
+  etagDark: text('etag_dark').notNull(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+});
+
 export const schema = {
   user,
   session,
@@ -125,4 +140,5 @@ export const schema = {
   projects,
   projectMembers,
   projectInvites,
+  frameExports,
 };

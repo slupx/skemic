@@ -231,6 +231,7 @@ interface CanvasStoreState {
   ) => void;
   updateNodeData: (id: string, patch: Record<string, unknown>) => void;
   toggleFrameLock: (id: string) => void;
+  regenerateFramePublicId: (id: string) => void;
   updateEdgeStyle: (edgeId: string, styleType: CanvasEdgeStyle) => void;
   deleteEdge: (edgeId: string) => void;
   deleteSelected: () => void;
@@ -623,6 +624,23 @@ export const useCanvasStore = create<CanvasStoreState>((set, get) => ({
       yNodes.set(id, {
         ...existing,
         data: { ...existing.data, locked: nextLocked },
+      });
+    }, LOCAL_ORIGIN);
+  },
+
+  regenerateFramePublicId: (id) => {
+    const { readOnly } = get();
+    if (readOnly || !activeSession) return;
+
+    const { ydoc, yNodes } = activeSession;
+    const existing = yNodes.get(id);
+    if (!existing || existing.type !== 'frame') return;
+
+    const nextPublicId = crypto.randomUUID().replace(/-/g, '').slice(0, 12);
+    ydoc.transact(() => {
+      yNodes.set(id, {
+        ...existing,
+        data: { ...existing.data, publicId: nextPublicId },
       });
     }, LOCAL_ORIGIN);
   },

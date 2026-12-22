@@ -11,6 +11,7 @@ import { auth } from '../auth/auth.config.js';
 import { DRIZZLE_DB } from '../db/database.module.js';
 import type { Database } from '../db/index.js';
 import { projectMembers, projects } from '../db/schema.js';
+import { FramesService } from '../frames/frames.service.js';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -19,12 +20,15 @@ export class CollabService implements OnModuleDestroy {
   private readonly hocuspocus: Hocuspocus;
   private readonly wss: WebSocketServer;
 
-  constructor(@Inject(DRIZZLE_DB) private readonly db: Database) {
+  constructor(
+    @Inject(DRIZZLE_DB) private readonly db: Database,
+    private readonly framesService: FramesService,
+  ) {
     this.wss = new WebSocketServer({ noServer: true });
 
     this.hocuspocus = new Hocuspocus({
-      debounce: 1000,
-      maxDebounce: 5000,
+      debounce: 800,
+      maxDebounce: 4000,
       quiet: true,
       onAuthenticate: async ({ documentName, requestHeaders, connectionConfig }) => {
         if (!UUID_REGEX.test(documentName)) {
@@ -129,6 +133,9 @@ export class CollabService implements OnModuleDestroy {
             updatedAt: new Date(),
           })
           .where(eq(projects.id, documentName));
+
+        // Pre-render and cache public SVGs for every Frame in this project
+        await this.framesService.syncProjectFrames(documentName, canvasState);
       },
     });
   }
