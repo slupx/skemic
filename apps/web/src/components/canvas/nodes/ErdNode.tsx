@@ -46,8 +46,10 @@ export function ErdNode({ id, data, selected }: NodeProps) {
 
   return (
     <div
-      className={`relative w-full min-w-[170px] rounded-xl border bg-white shadow-[0_3px_12px_rgba(0,0,0,0.05)] transition ${
-        selected ? 'border-brand ring-2 ring-brand/15' : 'border-neutral-200/90'
+      className={`relative w-full min-w-[170px] rounded-xl border bg-white shadow-[0_3px_12px_rgba(0,0,0,0.05)] transition dark:bg-[#18181d] dark:shadow-[0_4px_16px_rgba(0,0,0,0.35)] ${
+        selected
+          ? 'border-brand ring-2 ring-brand/15'
+          : 'border-neutral-200/90 dark:border-neutral-700/80'
       }`}
     >
       {/* Horizontal-only resize controls */}
@@ -79,9 +81,9 @@ export function ErdNode({ id, data, selected }: NodeProps) {
       )}
 
       {/* Table Header */}
-      <div className="border-b border-neutral-200/80 px-3 py-2">
+      <div className="border-b border-neutral-200/80 px-3 py-2 dark:border-neutral-800">
         {readOnly ? (
-          <div className="truncate text-[14px] font-bold tracking-tight text-neutral-900">
+          <div className="truncate text-[14px] font-bold tracking-tight text-neutral-900 dark:text-neutral-100">
             {erd.tableName}
           </div>
         ) : (
@@ -90,7 +92,7 @@ export function ErdNode({ id, data, selected }: NodeProps) {
             value={erd.tableName}
             aria-label="Table name"
             onChange={(e) => updateNodeData(id, { tableName: e.target.value })}
-            className="nodrag w-full bg-transparent text-[14px] font-bold tracking-tight text-neutral-900 outline-none placeholder:text-neutral-300"
+            className="nodrag w-full bg-transparent text-[14px] font-bold tracking-tight text-neutral-900 outline-none placeholder:text-neutral-300 dark:text-neutral-100 dark:placeholder:text-neutral-600"
             placeholder="table_name"
           />
         )}
@@ -103,14 +105,14 @@ export function ErdNode({ id, data, selected }: NodeProps) {
           return (
             <div
               key={col.id}
-              className="group/row relative flex items-center justify-between gap-2 px-3 py-1 hover:bg-neutral-50/90"
+              className="group/row relative flex items-center justify-between gap-2 px-3 py-1 hover:bg-neutral-50/90 dark:hover:bg-neutral-800/50"
             >
               {/* Left per-column handle (source + ConnectionMode.Loose allows dragging from & to either side) */}
               <Handle
                 type="source"
                 position={Position.Left}
                 id={`${col.id}-left`}
-                className="!left-0 !h-2.5 !w-2.5 !border-2 !border-white !bg-neutral-400 !opacity-0 transition group-hover/row:!opacity-100 hover:!bg-brand"
+                className="!left-0 !h-2.5 !w-2.5 !border-2 !border-white !bg-neutral-400 !opacity-0 transition group-hover/row:!opacity-100 hover:!bg-brand dark:!border-[#18181d]"
               />
 
               {/* Column name (+ active PK/FK badge only when set) */}
@@ -125,8 +127,8 @@ export function ErdNode({ id, data, selected }: NodeProps) {
                       readOnly ? 'cursor-default' : 'cursor-pointer'
                     } ${
                       col.isPrimaryKey
-                        ? 'bg-amber-100 text-amber-700'
-                        : 'bg-sky-100 text-sky-700'
+                        ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/80 dark:text-amber-400'
+                        : 'bg-sky-100 text-sky-700 dark:bg-sky-950/80 dark:text-sky-400'
                     }`}
                   >
                     {col.isPrimaryKey ? 'PK' : 'FK'}
@@ -134,7 +136,7 @@ export function ErdNode({ id, data, selected }: NodeProps) {
                 )}
 
                 {readOnly ? (
-                  <span className="truncate text-[13px] font-medium text-neutral-800">
+                  <span className="truncate text-[13px] font-medium text-neutral-800 dark:text-neutral-200">
                     {col.name}
                   </span>
                 ) : (
@@ -143,7 +145,7 @@ export function ErdNode({ id, data, selected }: NodeProps) {
                     value={col.name}
                     aria-label="Column name"
                     onChange={(e) => updateColumn(col.id, { name: e.target.value })}
-                    className="nodrag min-w-0 flex-1 bg-transparent text-[13px] font-medium text-neutral-800 outline-none"
+                    className="nodrag min-w-0 flex-1 bg-transparent text-[13px] font-medium text-neutral-800 outline-none dark:text-neutral-200"
                     placeholder="column"
                   />
                 )}
@@ -152,7 +154,7 @@ export function ErdNode({ id, data, selected }: NodeProps) {
               {/* Right group: datatype shifts smoothly left on hover as actions expand in-flow */}
               <div className="flex shrink-0 items-center">
                 {readOnly ? (
-                  <span className="text-right text-[13px] text-neutral-400">
+                  <span className="text-right text-[13px] text-neutral-400 dark:text-neutral-500">
                     {col.type}
                   </span>
                 ) : (
@@ -161,7 +163,7 @@ export function ErdNode({ id, data, selected }: NodeProps) {
                     value={col.type}
                     aria-label="Column type"
                     onChange={(e) => updateColumn(col.id, { type: e.target.value })}
-                    className="nodrag w-16 bg-transparent text-right text-[13px] text-neutral-400 outline-none focus:text-neutral-700"
+                    className="nodrag w-16 bg-transparent text-right text-[13px] text-neutral-400 outline-none focus:text-neutral-700 dark:text-neutral-500 dark:focus:text-neutral-200"
                     placeholder="type"
                   />
                 )}
@@ -172,8 +174,8 @@ export function ErdNode({ id, data, selected }: NodeProps) {
                       type="button"
                       title="Toggle PK / FK"
                       onClick={() => cycleKey(col)}
-                      className={`cursor-pointer rounded p-0.5 transition hover:bg-neutral-200/70 ${
-                        hasKey ? 'text-amber-600' : 'text-neutral-400 hover:text-neutral-700'
+                      className={`cursor-pointer rounded p-0.5 transition hover:bg-neutral-200/70 dark:hover:bg-neutral-700 ${
+                        hasKey ? 'text-amber-600 dark:text-amber-400' : 'text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200'
                       }`}
                     >
                       <KeyRound className="h-3 w-3" />
@@ -183,7 +185,7 @@ export function ErdNode({ id, data, selected }: NodeProps) {
                         type="button"
                         title="Remove column"
                         onClick={() => removeColumn(col.id)}
-                        className="cursor-pointer rounded p-0.5 text-neutral-400 transition hover:bg-red-50 hover:text-red-500"
+                        className="cursor-pointer rounded p-0.5 text-neutral-400 transition hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-950/60 dark:hover:text-red-400"
                       >
                         <X className="h-3 w-3" />
                       </button>
@@ -197,7 +199,7 @@ export function ErdNode({ id, data, selected }: NodeProps) {
                 type="source"
                 position={Position.Right}
                 id={`${col.id}-right`}
-                className="!right-0 !h-2.5 !w-2.5 !border-2 !border-white !bg-neutral-400 !opacity-0 transition group-hover/row:!opacity-100 hover:!bg-brand"
+                className="!right-0 !h-2.5 !w-2.5 !border-2 !border-white !bg-neutral-400 !opacity-0 transition group-hover/row:!opacity-100 hover:!bg-brand dark:!border-[#18181d]"
               />
             </div>
           );
@@ -206,11 +208,11 @@ export function ErdNode({ id, data, selected }: NodeProps) {
 
       {/* Add column button */}
       {!readOnly && selected && (
-        <div className="border-t border-neutral-100 px-2 py-1">
+        <div className="border-t border-neutral-100 px-2 py-1 dark:border-neutral-800">
           <button
             type="button"
             onClick={addColumn}
-            className="nodrag flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg py-1 text-[11px] font-medium text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-800"
+            className="nodrag flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg py-1 text-[11px] font-medium text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
           >
             <Plus className="h-3 w-3" />
             Add column

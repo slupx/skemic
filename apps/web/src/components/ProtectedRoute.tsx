@@ -8,8 +8,8 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
 
   if (isPending) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#FAFAFA]">
-        <div className="h-7 w-7 animate-spin rounded-full border-2 border-neutral-300 border-t-brand" />
+      <div className="flex min-h-screen items-center justify-center bg-[#FAFAFA] dark:bg-[#0F0F12]">
+        <div className="h-7 w-7 animate-spin rounded-full border-2 border-neutral-300 border-t-brand dark:border-neutral-700" />
       </div>
     );
   }

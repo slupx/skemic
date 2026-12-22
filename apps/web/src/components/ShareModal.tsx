@@ -82,7 +82,7 @@ function RoleDropdown({
         aria-expanded={open}
         disabled={disabled}
         onClick={() => setOpen((prev) => !prev)}
-        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-neutral-200/90 bg-white px-2.5 py-1 text-xs font-medium text-neutral-700 transition hover:border-neutral-300 hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-neutral-200/90 bg-white px-2.5 py-1 text-xs font-medium text-neutral-700 transition hover:border-neutral-300 hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800"
       >
         <span className="capitalize">{value}</span>
         <ChevronDown
@@ -98,7 +98,7 @@ function RoleDropdown({
             ref={menuRef}
             role="listbox"
             style={{ top: pos.top, left: pos.left }}
-            className="fixed z-[60] w-44 rounded-xl border border-neutral-200/90 bg-white p-1 shadow-[0_10px_30px_rgba(0,0,0,0.1)]"
+            className="fixed z-[60] w-44 rounded-xl border border-neutral-200/90 bg-white p-1 shadow-[0_10px_30px_rgba(0,0,0,0.1)] dark:border-neutral-700 dark:bg-[#18181d] dark:shadow-[0_12px_32px_rgba(0,0,0,0.5)]"
           >
             {ROLE_OPTIONS.map((opt) => {
               const selected = opt.value === value;
@@ -116,8 +116,8 @@ function RoleDropdown({
                   }}
                   className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left transition ${
                     selected
-                      ? 'bg-brand/8 text-neutral-900'
-                      : 'text-neutral-700 hover:bg-neutral-100/80'
+                      ? 'bg-brand/8 text-neutral-900 dark:bg-brand/15 dark:text-neutral-100'
+                      : 'text-neutral-700 hover:bg-neutral-100/80 dark:text-neutral-300 dark:hover:bg-neutral-800'
                   }`}
                 >
                   <div>
@@ -240,14 +240,14 @@ export function ShareModal({
     return (
       <div
         key={role}
-        className="flex items-center justify-between gap-3 rounded-xl border border-neutral-200/80 bg-neutral-50/70 px-3.5 py-2.5"
+        className="flex items-center justify-between gap-3 rounded-xl border border-neutral-200/80 bg-neutral-50/70 px-3.5 py-2.5 dark:border-neutral-800 dark:bg-neutral-900/60"
       >
         <div className="min-w-0">
-          <div className="flex items-center gap-1.5 text-sm font-medium text-neutral-900">
+          <div className="flex items-center gap-1.5 text-sm font-medium text-neutral-900 dark:text-neutral-100">
             <Link2 className="h-3.5 w-3.5 text-neutral-500" />
             <span>{label}</span>
           </div>
-          <p className="text-xs text-neutral-500">{description}</p>
+          <p className="text-xs text-neutral-500 dark:text-neutral-400">{description}</p>
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
@@ -275,7 +275,7 @@ export function ShareModal({
                 title="Regenerate link (revokes old link)"
                 onClick={() => createInviteMutation.mutate(role)}
                 disabled={createInviteMutation.isPending}
-                className="cursor-pointer rounded-lg border border-neutral-200 bg-white p-1.5 text-neutral-600 transition hover:bg-neutral-100 disabled:opacity-50"
+                className="cursor-pointer rounded-lg border border-neutral-200 bg-white p-1.5 text-neutral-600 transition hover:bg-neutral-100 disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
               </button>
@@ -284,7 +284,7 @@ export function ShareModal({
                 title="Revoke link"
                 onClick={() => revokeInviteMutation.mutate(invite.id)}
                 disabled={revokeInviteMutation.isPending}
-                className="cursor-pointer rounded-lg border border-neutral-200 bg-white p-1.5 text-neutral-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                className="cursor-pointer rounded-lg border border-neutral-200 bg-white p-1.5 text-neutral-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:border-red-900 dark:hover:bg-red-950/60 dark:hover:text-red-400"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
@@ -294,7 +294,7 @@ export function ShareModal({
               type="button"
               onClick={() => createInviteMutation.mutate(role)}
               disabled={createInviteMutation.isPending}
-              className="cursor-pointer rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition hover:bg-neutral-100 disabled:opacity-50"
+              className="cursor-pointer rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition hover:bg-neutral-100 disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800"
             >
               Create link
             </button>
@@ -312,15 +312,15 @@ export function ShareModal({
       <div
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-lg rounded-3xl border border-neutral-200/80 bg-white p-5 shadow-xl"
+        className="w-full max-w-lg rounded-3xl border border-neutral-200/80 bg-white p-5 shadow-xl dark:border-neutral-800 dark:bg-[#18181d]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <h2 className="text-base font-semibold text-neutral-900">
+            <h2 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
               Share {data?.project.name ? `"${data.project.name}"` : 'Project'}
             </h2>
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-neutral-500 dark:text-neutral-400">
               {isOwner
                 ? 'Manage collaborators and reusable invite links'
                 : 'Collaborators with access to this project'}
@@ -330,7 +330,7 @@ export function ShareModal({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="cursor-pointer rounded-lg p-1.5 text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-700"
+            className="cursor-pointer rounded-lg p-1.5 text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
           >
             <X className="h-4 w-4" />
           </button>
@@ -367,7 +367,7 @@ export function ShareModal({
               <h3 className="text-xs font-semibold tracking-wide text-neutral-500 uppercase">
                 Members ({data.members.length})
               </h3>
-              <div className="max-h-60 divide-y divide-neutral-100 overflow-y-auto rounded-xl border border-neutral-200/80">
+              <div className="max-h-60 divide-y divide-neutral-100 overflow-y-auto rounded-xl border border-neutral-200/80 dark:divide-neutral-800 dark:border-neutral-800">
                 {data.members.map((member) => {
                   const isSelf = member.userId === currentUserId;
                   const canEditRole = isOwner && member.role !== 'owner';
@@ -393,7 +393,7 @@ export function ShareModal({
                           </div>
                         )}
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-neutral-900">
+                          <p className="truncate text-sm font-medium text-neutral-900 dark:text-neutral-100">
                             {member.name}
                             {isSelf && (
                               <span className="ml-1.5 text-xs font-normal text-neutral-400">
@@ -401,7 +401,7 @@ export function ShareModal({
                               </span>
                             )}
                           </p>
-                          <p className="truncate text-xs text-neutral-400">
+                          <p className="truncate text-xs text-neutral-400 dark:text-neutral-500">
                             {member.maskedEmail}
                           </p>
                         </div>
@@ -421,7 +421,7 @@ export function ShareModal({
                             }
                           />
                         ) : (
-                          <span className="rounded-lg bg-neutral-100 px-2.5 py-1 text-xs font-medium capitalize text-neutral-600">
+                          <span className="rounded-lg bg-neutral-100 px-2.5 py-1 text-xs font-medium capitalize text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
                             {member.role}
                           </span>
                         )}

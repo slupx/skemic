@@ -10,6 +10,7 @@ import {
 } from '@xyflow/react';
 import { Minus, MoveUpRight, Spline, Trash2 } from 'lucide-react';
 import { useCanvasStore } from '../../store/canvas-store';
+import { useThemeStore } from '../../store/theme-store';
 
 function nudgeTowardNode(
   x: number,
@@ -48,6 +49,7 @@ export function SkemicEdge({
   selected,
   data,
 }: EdgeProps) {
+  const theme = useThemeStore((s) => s.theme);
   const readOnly = useCanvasStore((s) => s.readOnly);
   const updateEdgeStyle = useCanvasStore((s) => s.updateEdgeStyle);
   const deleteEdge = useCanvasStore((s) => s.deleteEdge);
@@ -66,7 +68,6 @@ export function SkemicEdge({
   let labelY: number;
 
   if (isErdToErd && sourceInternal && targetInternal) {
-    // Automatically pick the shortest left/right sides between the two ERD tables
     const aLeft = sourceInternal.internals.positionAbsolute.x;
     const aWidth = sourceInternal.measured.width ?? 200;
     const aRight = aLeft + aWidth;
@@ -91,7 +92,6 @@ export function SkemicEdge({
       tx = bRight;
       tPos = Position.Right;
     } else {
-      // Tables overlap horizontally: route around the closer side (prefers right on tie)
       const rightDiff = Math.abs(aRight - bRight);
       const leftDiff = Math.abs(aLeft - bLeft);
       if (rightDiff <= leftDiff) {
@@ -120,6 +120,7 @@ export function SkemicEdge({
   } else {
     const hasArrow = styleType === 'arrow' || styleType === 'dashed';
     const [sx, sy] = nudgeTowardNode(sourceX, sourceY, sourcePosition, 5);
+    // Stop arrowhead tip cleanly flush on the target border
     const [tx, ty] = nudgeTowardNode(
       targetX,
       targetY,
@@ -134,11 +135,13 @@ export function SkemicEdge({
       targetX: tx,
       targetY: ty,
       targetPosition,
+      curvature: 0.35,
     });
   }
 
   const hasArrow = !isErdToErd && (styleType === 'arrow' || styleType === 'dashed');
-  const strokeColor = selected ? '#FF1249' : '#c0c0c8';
+  const defaultStroke = theme === 'dark' ? '#52525e' : '#b8b8c2';
+  const strokeColor = selected ? '#FF1249' : defaultStroke;
   const markerId = `skemic-arrow-${id}`;
 
   return (
@@ -147,14 +150,22 @@ export function SkemicEdge({
         <defs>
           <marker
             id={markerId}
-            viewBox="0 0 10 10"
-            refX="8.5"
-            refY="5"
-            markerWidth="6.5"
-            markerHeight="6.5"
+            viewBox="0 0 12 12"
+            refX="9.5"
+            refY="6"
+            markerUnits="userSpaceOnUse"
+            markerWidth="13"
+            markerHeight="13"
             orient="auto-start-reverse"
           >
-            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill={strokeColor} />
+            <path
+              d="M 2.5 2.2 L 9.5 6 L 2.5 9.8"
+              fill="none"
+              stroke={strokeColor}
+              strokeWidth={selected ? '2' : '1.75'}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </marker>
         </defs>
       )}
@@ -166,7 +177,8 @@ export function SkemicEdge({
         style={{
           stroke: strokeColor,
           strokeWidth: selected ? 2.25 : 1.75,
-          strokeDasharray: !isErdToErd && styleType === 'dashed' ? '6 4' : undefined,
+          strokeLinecap: 'round',
+          strokeDasharray: !isErdToErd && styleType === 'dashed' ? '6 5' : undefined,
           transition: 'stroke 120ms ease, stroke-width 120ms ease',
         }}
       />
@@ -183,7 +195,7 @@ export function SkemicEdge({
                 transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
                 pointerEvents: 'all',
               }}
-              className="nodrag nopan flex h-5 w-5 cursor-pointer items-center justify-center rounded-full border border-neutral-200/90 bg-white text-neutral-500 shadow-xs transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+              className="nodrag nopan flex h-5 w-5 cursor-pointer items-center justify-center rounded-full border border-neutral-200/90 bg-white text-neutral-500 shadow-xs transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 dark:border-neutral-700 dark:bg-[#18181d] dark:text-neutral-400 dark:hover:border-red-900 dark:hover:bg-red-950/60 dark:hover:text-red-400"
             >
               <Trash2 className="h-3 w-3" />
             </button>
@@ -194,7 +206,7 @@ export function SkemicEdge({
                 transform: `translate(-50%, -100%) translate(${labelX}px, ${Math.min(sourceY, targetY, labelY) - 16}px)`,
                 pointerEvents: 'all',
               }}
-              className="nodrag nopan flex items-center gap-0.5 rounded-xl border border-neutral-200/90 bg-white px-1.5 py-1 shadow-md"
+              className="nodrag nopan flex items-center gap-0.5 rounded-xl border border-neutral-200/90 bg-white px-1.5 py-1 shadow-md dark:border-neutral-700/80 dark:bg-[#18181d]"
             >
               {EDGE_STYLES.map(({ style, label, icon: Icon }) => (
                 <button
@@ -205,20 +217,20 @@ export function SkemicEdge({
                   className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg transition ${
                     styleType === style
                       ? 'bg-brand/10 text-brand'
-                      : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900'
+                      : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
                 </button>
               ))}
 
-              <div className="mx-0.5 h-4 w-px bg-neutral-200" />
+              <div className="mx-0.5 h-4 w-px bg-neutral-200 dark:bg-neutral-700" />
 
               <button
                 type="button"
                 title="Delete connection"
                 onClick={() => deleteEdge(id)}
-                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-neutral-500 transition hover:bg-red-50 hover:text-red-600"
+                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-neutral-500 transition hover:bg-red-50 hover:text-red-600 dark:text-neutral-400 dark:hover:bg-red-950/60 dark:hover:text-red-400"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>

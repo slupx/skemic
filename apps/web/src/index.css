@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-brand: #ff1249;
   --color-brand-hover: #e00e3f;
@@ -13,6 +15,32 @@
   background-size: 28px 28px;
 }
 
+.dark .bg-dot-grid {
+  background-color: #0f0f12;
+  background-image: radial-gradient(circle, #26262e 2px, transparent 2px);
+  background-size: 28px 28px;
+}
+
 .react-flow__edgelabel-renderer {
   z-index: 1000 !important;
+}
+
+.react-flow__controls-button:last-child {
+  border-bottom: none !important;
+}
+
+.dark .react-flow__controls {
+  background-color: #18181d !important;
+  border-color: #2a2a32 !important;
+}
+
+.dark .react-flow__controls-button {
+  background-color: #18181d !important;
+  border-bottom-color: #2a2a32 !important;
+  fill: #d4d4d8 !important;
+  color: #d4d4d8 !important;
+}
+
+.dark .react-flow__controls-button:hover {
+  background-color: #23232b !important;
 }

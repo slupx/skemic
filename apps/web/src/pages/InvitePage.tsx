@@ -29,10 +29,10 @@ export function InvitePage() {
 
   return (
     <div className="bg-dot-grid flex min-h-screen items-center justify-center p-4">
-      <div className="w-full max-w-[380px] rounded-3xl border border-neutral-200/80 bg-white p-5 shadow-[0_6px_24px_rgba(0,0,0,0.04)]">
+      <div className="w-full max-w-[380px] rounded-3xl border border-neutral-200/80 bg-white p-5 shadow-[0_6px_24px_rgba(0,0,0,0.04)] dark:border-neutral-800 dark:bg-[#18181d]">
         <div className="mt-1 mb-5 flex items-center justify-center gap-2.5">
           <Logo size={28} />
-          <span className="text-xl font-bold tracking-tight text-neutral-900">skemic</span>
+          <span className="text-xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100">skemic</span>
         </div>
 
         {isLoading && (

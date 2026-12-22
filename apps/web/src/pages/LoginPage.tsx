@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Eye, EyeOff } from 'lucide-react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import { Logo } from '../components/Logo';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { apiFetch } from '../lib/api';
 import { authClient } from '../lib/auth-client';
 
@@ -96,15 +97,19 @@ export function LoginPage() {
   }
 
   return (
-    <div className="bg-dot-grid flex min-h-screen items-center justify-center p-4">
-      <div className="w-full max-w-[356px] rounded-3xl border border-neutral-200/80 bg-white p-4 shadow-[0_6px_24px_rgba(0,0,0,0.04)]">
+    <div className="bg-dot-grid relative flex min-h-screen items-center justify-center p-4">
+      <div className="fixed top-4 right-4 rounded-xl border border-neutral-200/80 bg-white/95 p-1 shadow-xs dark:border-neutral-800 dark:bg-[#18181d]/95">
+        <ThemeToggle />
+      </div>
+
+      <div className="w-full max-w-[356px] rounded-3xl border border-neutral-200/80 bg-white p-4 shadow-[0_6px_24px_rgba(0,0,0,0.04)] dark:border-neutral-800 dark:bg-[#18181d] dark:shadow-[0_10px_32px_rgba(0,0,0,0.45)]">
         {/* Brand */}
         <div className="mt-2 mb-5 flex flex-col items-center text-center">
           <div className="flex items-center gap-2.5">
             <Logo size={28} />
-            <span className="text-xl font-bold tracking-tight text-neutral-900">skemic</span>
+            <span className="text-xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100">skemic</span>
           </div>
-          <p className="mt-1.5 text-xs text-neutral-500">
+          <p className="mt-1.5 text-xs text-neutral-500 dark:text-neutral-400">
             Visual docs with live README diagrams
           </p>
         </div>
@@ -114,7 +119,7 @@ export function LoginPage() {
           type="button"
           onClick={handleGoogleSignIn}
           disabled={submitting || authConfig?.googleEnabled === false}
-          className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-lg border border-neutral-200 bg-white px-4 py-2.5 text-sm font-medium text-neutral-800 transition hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-45"
+          className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-lg border border-neutral-200 bg-white px-4 py-2.5 text-sm font-medium text-neutral-800 transition hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-45 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800"
         >
           <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
             <path
@@ -146,9 +151,9 @@ export function LoginPage() {
 
         {/* Divider */}
         <div className="my-4 flex items-center gap-3">
-          <div className="h-px flex-1 bg-neutral-200/80" />
+          <div className="h-px flex-1 bg-neutral-200/80 dark:bg-neutral-800" />
           <span className="text-[11px] font-medium text-neutral-400">or</span>
-          <div className="h-px flex-1 bg-neutral-200/80" />
+          <div className="h-px flex-1 bg-neutral-200/80 dark:bg-neutral-800" />
         </div>
 
         {/* Form */}
@@ -163,7 +168,7 @@ export function LoginPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Name"
-              className="w-full rounded-lg border border-neutral-200 bg-neutral-50/60 px-3.5 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 outline-none transition focus:border-brand focus:bg-white focus:ring-3 focus:ring-brand/10"
+              className="w-full rounded-lg border border-neutral-200 bg-neutral-50/60 px-3.5 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 outline-none transition focus:border-brand focus:bg-white focus:ring-3 focus:ring-brand/10 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:focus:bg-neutral-900"
             />
           )}
 
@@ -176,7 +181,7 @@ export function LoginPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Email"
-            className="w-full rounded-lg border border-neutral-200 bg-neutral-50/60 px-3.5 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 outline-none transition focus:border-brand focus:bg-white focus:ring-3 focus:ring-brand/10"
+            className="w-full rounded-lg border border-neutral-200 bg-neutral-50/60 px-3.5 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 outline-none transition focus:border-brand focus:bg-white focus:ring-3 focus:ring-brand/10 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:focus:bg-neutral-900"
           />
 
           <div className="relative">
@@ -190,13 +195,13 @@ export function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Password (8+ chars)"
-              className="w-full rounded-lg border border-neutral-200 bg-neutral-50/60 py-2.5 pr-10 pl-3.5 text-sm text-neutral-900 placeholder:text-neutral-400 outline-none transition focus:border-brand focus:bg-white focus:ring-3 focus:ring-brand/10"
+              className="w-full rounded-lg border border-neutral-200 bg-neutral-50/60 py-2.5 pr-10 pl-3.5 text-sm text-neutral-900 placeholder:text-neutral-400 outline-none transition focus:border-brand focus:bg-white focus:ring-3 focus:ring-brand/10 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:focus:bg-neutral-900"
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute inset-y-0 right-0 flex cursor-pointer items-center px-3 text-neutral-400 transition hover:text-neutral-600"
+              className="absolute inset-y-0 right-0 flex cursor-pointer items-center px-3 text-neutral-400 transition hover:text-neutral-600 dark:hover:text-neutral-200"
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
@@ -205,7 +210,7 @@ export function LoginPage() {
           {error && (
             <div
               role="alert"
-              className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+              className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300"
             >
               {error}
             </div>

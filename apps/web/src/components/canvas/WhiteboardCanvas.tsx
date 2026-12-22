@@ -19,6 +19,7 @@ import {
   useCanvasStore,
   type FlowNode,
 } from '../../store/canvas-store';
+import { useThemeStore } from '../../store/theme-store';
 import { CanvasToolbar } from './CanvasToolbar';
 import { SkemicEdge } from './SkemicEdge';
 import { ErdNode } from './nodes/ErdNode';
@@ -42,6 +43,7 @@ const edgeTypes: EdgeTypes = {
 function WhiteboardCanvasInner({ projectId }: { projectId: string }) {
   const { screenToFlowPosition } = useReactFlow();
   const spawnOffsetRef = useRef(0);
+  const theme = useThemeStore((s) => s.theme);
 
   const nodes = useCanvasStore((s) => s.nodes);
   const edges = useCanvasStore((s) => s.edges);
@@ -188,7 +190,7 @@ function WhiteboardCanvasInner({ projectId }: { projectId: string }) {
   );
 
   return (
-    <div className="h-screen w-screen bg-[#fafafa]">
+    <div className="h-screen w-screen bg-[#fafafa] dark:bg-[#0f0f12]">
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -212,11 +214,16 @@ function WhiteboardCanvasInner({ projectId }: { projectId: string }) {
           type: 'skemic',
         }}
       >
-        <Background variant={BackgroundVariant.Dots} gap={26} size={3.5} color="#e2e2e7" />
+        <Background
+          variant={BackgroundVariant.Dots}
+          gap={26}
+          size={3.5}
+          color={theme === 'dark' ? '#26262e' : '#e2e2e7'}
+        />
         <Controls
           position="bottom-left"
           showInteractive={false}
-          className="!rounded-xl !border !border-neutral-200/80 !bg-white/95 !shadow-xs"
+          className="!overflow-hidden !rounded-xl !border !border-neutral-200/80 !bg-white/95 !shadow-xs dark:!border-neutral-800 dark:!bg-[#18181d]/95"
         />
       </ReactFlow>
 
