@@ -29,12 +29,20 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-skemic}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-skemic}
 
   web:
+    container_name: skemic-web
     image: ghcr.io/${GHCR_OWNER:-slupx}/skemic-web:latest
     restart: unless-stopped
     depends_on:
       - api
     ports:
       - "127.0.0.1:${SKEMIC_PORT:-8080}:80"
+    networks:
+      - default
+      - proxy-network
 
 volumes:
   skemic_pgdata:
+
+networks:
+  proxy-network:
+    external: true
