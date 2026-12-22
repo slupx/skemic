@@ -1,19 +1,7 @@
-import type {
-  CanvasStateDTO,
-  ProjectDetailDTO,
-  SessionResponseDTO,
-} from "@skemic/shared";
+import type { ProjectDetailDTO, SessionResponseDTO } from "@skemic/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  ArrowLeft,
-  Check,
-  Cloud,
-  CloudAlert,
-  Eye,
-  Loader2,
-  Share2,
-} from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { ArrowLeft, Check, Eye, Share2 } from "lucide-react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { WhiteboardCanvas } from "../components/canvas/WhiteboardCanvas";
 import { Logo } from "../components/Logo";
@@ -30,8 +18,11 @@ export function ProjectPage() {
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleDraft, setTitleDraft] = useState("");
 
-  const hydrate = useCanvasStore((s) => s.hydrate);
-  const saveStatus = useCanvasStore((s) => s.saveStatus);
+  const connectCollab = useCanvasStore((s) => s.connectCollab);
+  const disconnectCollab = useCanvasStore((s) => s.disconnectCollab);
+  const collabStatus = useCanvasStore((s) => s.collabStatus);
+  const synced = useCanvasStore((s) => s.synced);
+  const collaborators = useCanvasStore((s) => s.collaborators);
 
   const { data: me } = useQuery({
     queryKey: ["me"],
@@ -48,24 +39,29 @@ export function ProjectPage() {
     enabled: Boolean(id),
   });
 
-  const { data: canvasData, isLoading: canvasLoading } = useQuery({
-    queryKey: ["project-canvas", id],
-    queryFn: () => apiFetch<CanvasStateDTO>(`/api/projects/${id}/canvas`),
-    enabled: Boolean(id && detail),
-  });
-
   useEffect(() => {
     if (detail?.project.name) {
       setTitleDraft(detail.project.name);
     }
   }, [detail?.project.name]);
 
+  // Connect to Hocuspocus Yjs room once project detail & user are loaded
   useEffect(() => {
-    if (detail && canvasData) {
-      const readOnly = detail.project.role === "viewer";
-      hydrate(canvasData, readOnly);
-    }
-  }, [detail, canvasData, hydrate]);
+    if (!detail || !me?.user) return;
+    const readOnly = detail.project.role === "viewer";
+    connectCollab({
+      projectId: detail.project.id,
+      readOnly,
+      user: {
+        id: me.user.id,
+        name: me.user.name,
+        image: me.user.image,
+      },
+    });
+    return () => {
+      disconnectCollab();
+    };
+  }, [detail?.project.id, detail?.project.role, me?.user?.id, me?.user?.name, me?.user?.image, connectCollab, disconnectCollab]);
 
   const renameMutation = useMutation({
     mutationFn: (name: string) =>
@@ -80,7 +76,18 @@ export function ProjectPage() {
     },
   });
 
-  if (detailLoading || (detail && canvasLoading)) {
+  // Deduplicate active collaborators by userId for the avatar stack
+  const activePeers = useMemo(() => {
+    const map = new Map<string, (typeof collaborators)[number]>();
+    for (const peer of collaborators) {
+      if (!map.has(peer.userId)) {
+        map.set(peer.userId, peer);
+      }
+    }
+    return Array.from(map.values());
+  }, [collaborators]);
+
+  if (detailLoading) {
     return (
       <div className="flex justify-center items-center bg-dot-grid min-h-screen">
         <div className="border-2 border-neutral-300 border-t-brand rounded-full w-7 h-7 animate-spin" />
@@ -167,7 +174,9 @@ export function ProjectPage() {
             onClick={() => canEdit && setEditingTitle(true)}
             title={canEdit ? "Click to rename" : "View-only access"}
             className={`max-w-[200px] truncate rounded-md px-1.5 py-0.5 text-sm font-semibold text-neutral-900 dark:text-neutral-100 ${
-              canEdit ? "cursor-pointer hover:bg-neutral-100 dark:hover:bg-neutral-800" : "cursor-default"
+              canEdit
+                ? "cursor-pointer hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                : "cursor-default"
             }`}
           >
             {detail.project.name}
@@ -182,42 +191,74 @@ export function ProjectPage() {
         )}
       </div>
 
-      {/* Top-right floating panel matching top-left */}
+      {/* Top-right floating panel */}
       <div className="top-4 right-4 z-20 fixed flex items-center gap-1 bg-white/95 dark:bg-[#18181d]/95 shadow-xs backdrop-blur-xs p-1.5 border border-neutral-200/80 dark:border-neutral-800 rounded-2xl">
-        {canEdit && (
+        {/* Live CRDT sync status */}
+        <div
+          title={
+            collabStatus === "connected" && synced
+              ? "Live collaboration connected"
+              : collabStatus === "disconnected"
+                ? "Reconnecting..."
+                : "Connecting..."
+          }
+          className="flex items-center gap-1.5 px-2 h-8 font-medium text-neutral-500 dark:text-neutral-400 text-xs"
+        >
+          <span
+            className={`h-2 w-2 rounded-full ${
+              collabStatus === "connected" && synced
+                ? "bg-emerald-500"
+                : collabStatus === "disconnected"
+                  ? "bg-red-500"
+                  : "bg-amber-400 animate-pulse"
+            }`}
+          />
+          <span>
+            {collabStatus === "connected" && synced
+              ? "Live"
+              : collabStatus === "disconnected"
+                ? "Offline"
+                : "Syncing"}
+          </span>
+        </div>
+
+        {/* Active collaborator avatar stack */}
+        {activePeers.length > 0 && (
           <>
-            <div
-              title={
-                saveStatus === "saving"
-                  ? "Saving changes..."
-                  : saveStatus === "error"
-                    ? "Failed to save"
-                    : saveStatus === "unsaved"
-                      ? "Unsaved changes"
-                      : "All changes saved"
-              }
-              className="flex items-center gap-1.5 px-2 h-8 font-medium text-neutral-500 dark:text-neutral-400 text-xs"
-            >
-              {saveStatus === "saving" ? (
-                <>
-                  <Loader2 className="w-3.5 h-3.5 text-neutral-400 animate-spin" />
-                  <span>Saving</span>
-                </>
-              ) : saveStatus === "error" ? (
-                <>
-                  <CloudAlert className="w-3.5 h-3.5 text-red-500" />
-                  <span className="text-red-600 dark:text-red-400">Error</span>
-                </>
-              ) : (
-                <>
-                  <Cloud className="w-3.5 h-3.5 text-emerald-500" />
-                  <span>{saveStatus === "unsaved" ? "Unsaved" : "Saved"}</span>
-                </>
+            <div className="bg-neutral-200/80 dark:bg-neutral-700/80 w-px h-4" />
+            <div className="flex items-center -space-x-1.5 px-1.5">
+              {activePeers.slice(0, 4).map((peer) =>
+                peer.image ? (
+                  <img
+                    key={peer.userId}
+                    src={peer.image}
+                    alt={peer.name}
+                    title={peer.name}
+                    style={{ borderColor: peer.color }}
+                    className="rounded-full w-6 h-6 object-cover border-2 bg-white dark:bg-[#18181d]"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : (
+                  <div
+                    key={peer.userId}
+                    title={peer.name}
+                    style={{ backgroundColor: peer.color }}
+                    className="flex justify-center items-center rounded-full w-6 h-6 font-bold text-[10px] text-white ring-2 ring-white dark:ring-[#18181d]"
+                  >
+                    {peer.name.charAt(0).toUpperCase()}
+                  </div>
+                ),
+              )}
+              {activePeers.length > 4 && (
+                <div className="flex justify-center items-center bg-neutral-200 dark:bg-neutral-700 rounded-full w-6 h-6 font-semibold text-[10px] text-neutral-700 dark:text-neutral-200 ring-2 ring-white dark:ring-[#18181d]">
+                  +{activePeers.length - 4}
+                </div>
               )}
             </div>
-            <div className="bg-neutral-200/80 dark:bg-neutral-700/80 w-px h-4" />
           </>
         )}
+
+        <div className="bg-neutral-200/80 dark:bg-neutral-700/80 w-px h-4" />
 
         <button
           type="button"
@@ -235,8 +276,8 @@ export function ProjectPage() {
         <ThemeToggle />
       </div>
 
-      {/* Interactive React Flow Whiteboard */}
-      <WhiteboardCanvas projectId={detail.project.id} />
+      {/* Interactive Real-Time Whiteboard */}
+      <WhiteboardCanvas />
 
       <ShareModal
         projectId={shareOpen ? detail.project.id : null}

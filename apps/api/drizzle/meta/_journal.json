@@ -15,6 +15,13 @@
       "when": 1797953807090,
       "tag": "0001_daily_nemesis",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797959330625,
+      "tag": "0002_luxuriant_silver_sable",
+      "breakpoints": true
     }
   ]
 }

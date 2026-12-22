@@ -12,9 +12,10 @@ import { NestFactory } from '@nestjs/core';
 import { toNodeHandler } from 'better-auth/node';
 
 async function bootstrap() {
-  const [{ AppModule }, { auth }] = await Promise.all([
+  const [{ AppModule }, { auth }, { CollabService }] = await Promise.all([
     import('./app.module.js'),
     import('./auth/auth.config.js'),
+    import('./collab/collab.service.js'),
   ]);
 
   // Disable Nest's default bodyParser so Better Auth receives the raw request stream
@@ -71,10 +72,13 @@ async function bootstrap() {
   expressApp.use(express.json({ limit: '2mb' }));
   expressApp.use(express.urlencoded({ extended: true, limit: '2mb' }));
 
+  const collabService = app.get(CollabService);
+  collabService.attachToServer(app.getHttpServer(), allowedOrigins);
+
   const port = Number(process.env.API_PORT ?? 3001);
   // Bind strictly to loopback in local dev/testing
   await app.listen(port, '127.0.0.1');
-  console.log(`[skemic-api] Listening on http://127.0.0.1:${port}`);
+  console.log(`[skemic-api] Listening on http://127.0.0.1:${port} (WS /collab)`);
 }
 
 bootstrap().catch((err: unknown) => {

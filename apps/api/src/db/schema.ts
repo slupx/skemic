@@ -1,6 +1,7 @@
 import type { CanvasStateDTO } from '@skemic/shared';
 import {
   boolean,
+  customType,
   jsonb,
   pgEnum,
   pgTable,
@@ -9,6 +10,12 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType() {
+    return 'bytea';
+  },
+});
 
 // Better Auth core tables
 export const user = pgTable('user', {
@@ -74,6 +81,7 @@ export const projects = pgTable('projects', {
     .$type<CanvasStateDTO>()
     .notNull()
     .default({ nodes: [], edges: [] }),
+  yjsState: bytea('yjs_state'),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
 });
