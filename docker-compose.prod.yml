@@ -18,8 +18,9 @@ services:
       timeout: 5s
       retries: 10
 
-  api:
-    image: ghcr.io/${GHCR_OWNER:-slupx}/skemic-api:latest
+  skemic:
+    container_name: skemic
+    image: ghcr.io/${GHCR_OWNER:-slupx}/skemic:latest
     restart: unless-stopped
     depends_on:
       postgres:
@@ -31,13 +32,6 @@ services:
       API_HOST: 0.0.0.0
       API_PORT: 3001
       DATABASE_URL: postgresql://${POSTGRES_USER:-skemic}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-skemic}
-
-  web:
-    container_name: skemic-web
-    image: ghcr.io/${GHCR_OWNER:-slupx}/skemic-web:latest
-    restart: unless-stopped
-    depends_on:
-      - api
     networks:
       - default
       - proxy-network
