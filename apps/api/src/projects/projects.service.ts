@@ -5,6 +5,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { Resvg } from '@resvg/resvg-js';
 import {
   renderCanvasPreviewSvg,
   type AcceptInviteResponseDTO,
@@ -683,5 +684,84 @@ export class ProjectsService {
       .slice(0, 20);
 
     return { svg, etag: `"${hash}"` };
+  }
+
+  async getInviteOgMetadata(token: string): Promise<{
+    projectName: string;
+    ownerName: string;
+    role: InviteRole;
+    updatedAt: Date;
+  } | null> {
+    if (!TOKEN_REGEX.test(token)) {
+      return null;
+    }
+
+    const rows = await this.db
+      .select({
+        role: projectInvites.role,
+        projectName: projects.name,
+        ownerName: user.name,
+        updatedAt: projects.updatedAt,
+      })
+      .from(projectInvites)
+      .innerJoin(projects, eq(projectInvites.projectId, projects.id))
+      .innerJoin(user, eq(projects.ownerId, user.id))
+      .where(and(eq(projectInvites.token, token), isNull(projectInvites.revokedAt)))
+      .limit(1);
+
+    const row = rows[0];
+    if (!row || row.role === 'owner') {
+      return null;
+    }
+
+    return {
+      projectName: row.projectName,
+      ownerName: row.ownerName,
+      role: row.role,
+      updatedAt: row.updatedAt,
+    };
+  }
+
+  async getInviteOgPng(token: string): Promise<{ png: Buffer; etag: string } | null> {
+    if (!TOKEN_REGEX.test(token)) {
+      return null;
+    }
+
+    const rows = await this.db
+      .select({
+        role: projectInvites.role,
+        canvasState: projects.canvasState,
+        updatedAt: projects.updatedAt,
+      })
+      .from(projectInvites)
+      .innerJoin(projects, eq(projectInvites.projectId, projects.id))
+      .where(and(eq(projectInvites.token, token), isNull(projectInvites.revokedAt)))
+      .limit(1);
+
+    const row = rows[0];
+    if (!row || row.role === 'owner') {
+      return null;
+    }
+
+    const svg = renderCanvasPreviewSvg(row.canvasState ?? { nodes: [], edges: [] }, 'dark', {
+      width: 1200,
+      height: 630,
+    });
+
+    const resvg = new Resvg(svg, {
+      fitTo: { mode: 'width', value: 1200 },
+      font: {
+        loadSystemFonts: true,
+        defaultFontFamily: 'DejaVu Sans',
+      },
+    });
+    const png = resvg.render().asPng();
+
+    const hash = createHash('sha256')
+      .update(`${row.updatedAt.toISOString()}:${token}:${png.byteLength}`)
+      .digest('base64url')
+      .slice(0, 20);
+
+    return { png: Buffer.from(png), etag: `"${hash}"` };
   }
 }

@@ -21,6 +21,9 @@ FROM node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 
+# System sans-serif font for crisp text in server-rendered Open Graph PNGs
+RUN apk add --no-cache font-dejavu
+
 COPY --from=builder /prod/api ./
 COPY --from=builder /app/apps/api/dist ./dist
 COPY --from=builder /app/apps/api/drizzle ./drizzle

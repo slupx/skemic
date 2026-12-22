@@ -12,7 +12,7 @@ import type {
 export type SvgTheme = 'light' | 'dark';
 
 const FONT_STACK =
-  '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "DejaVu Sans", Helvetica, Arial, sans-serif';
 
 const SHAPE_PALETTE = [
   { fill: '#FFFFFF', stroke: '#D4D4D8', darkFill: '#18181D', darkStroke: '#3A3A44' },
@@ -490,13 +490,19 @@ export function renderFrameToSvg(
   ].join('');
 }
 
+export interface PreviewSvgOptions {
+  width?: number;
+  height?: number;
+}
+
 /**
  * Renders an auto-fitted preview SVG of the entire whiteboard canvas
- * for authenticated Dashboard project cards.
+ * for authenticated Dashboard project cards and 1200x630 Open Graph previews.
  */
 export function renderCanvasPreviewSvg(
   canvas: CanvasStateDTO,
   theme: SvgTheme = 'light',
+  options?: PreviewSvgOptions,
 ): string {
   const isDark = theme === 'dark';
   const bg = isDark ? '#131317' : '#FAFAFA';
@@ -504,16 +510,22 @@ export function renderCanvasPreviewSvg(
   const arrowStroke = isDark ? '#52525E' : '#B8B8C2';
   const frameStroke = isDark ? '#32323C' : '#D4D4D8';
 
+  const fixedW = options?.width;
+  const fixedH = options?.height;
+  const sizeAttrs = fixedW && fixedH ? ` width="${fixedW}" height="${fixedH}"` : '';
+
   if (canvas.nodes.length === 0) {
+    const emptyW = fixedW ?? 480;
+    const emptyH = fixedH ?? 240;
     return [
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice">`,
+      `<svg xmlns="http://www.w3.org/2000/svg"${sizeAttrs} viewBox="0 0 ${emptyW} ${emptyH}" preserveAspectRatio="xMidYMid slice">`,
       `<defs>`,
-      `<pattern id="prev-dots" width="24" height="24" patternUnits="userSpaceOnUse">`,
-      `<circle cx="12" cy="12" r="1.4" fill="${dotColor}"/>`,
+      `<pattern id="prev-dots" width="26" height="26" patternUnits="userSpaceOnUse">`,
+      `<circle cx="13" cy="13" r="1.5" fill="${dotColor}"/>`,
       `</pattern>`,
       `</defs>`,
-      `<rect width="480" height="240" fill="${bg}"/>`,
-      `<rect width="480" height="240" fill="url(#prev-dots)"/>`,
+      `<rect width="${emptyW}" height="${emptyH}" fill="${bg}"/>`,
+      `<rect width="${emptyW}" height="${emptyH}" fill="url(#prev-dots)"/>`,
       `</svg>`,
     ].join('');
   }
@@ -536,8 +548,20 @@ export function renderCanvasPreviewSvg(
   const contentH = Math.max(1, maxY - minY) + pad * 2;
 
   // Keep a pleasant minimum canvas area (~16:9) so small diagrams aren't over-magnified
-  const targetW = Math.max(contentW, 560);
-  const targetH = Math.max(contentH, 300);
+  let targetW = Math.max(contentW, 560);
+  let targetH = Math.max(contentH, 300);
+
+  // Match requested aspect ratio (e.g. 1200x630 OG image) with zero letterboxing
+  if (fixedW && fixedH) {
+    const desiredAspect = fixedW / fixedH;
+    const currentAspect = targetW / targetH;
+    if (currentAspect < desiredAspect) {
+      targetW = targetH * desiredAspect;
+    } else {
+      targetH = targetW / desiredAspect;
+    }
+  }
+
   const offsetX = minX - pad - (targetW - contentW) / 2;
   const offsetY = minY - pad - (targetH - contentH) / 2;
 
@@ -579,7 +603,7 @@ export function renderCanvasPreviewSvg(
     .join('');
 
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vw} ${vh}" preserveAspectRatio="xMidYMid meet">`,
+    `<svg xmlns="http://www.w3.org/2000/svg"${sizeAttrs} viewBox="0 0 ${vw} ${vh}" preserveAspectRatio="xMidYMid meet">`,
     `<defs>`,
     `<pattern id="prev-dots" width="26" height="26" patternUnits="userSpaceOnUse">`,
     `<circle cx="13" cy="13" r="1.5" fill="${dotColor}"/>`,
