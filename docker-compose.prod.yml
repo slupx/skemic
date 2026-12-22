@@ -38,8 +38,6 @@ services:
     restart: unless-stopped
     depends_on:
       - api
-    ports:
-      - "127.0.0.1:${SKEMIC_PORT:-8080}:80"
     networks:
       - default
       - proxy-network
