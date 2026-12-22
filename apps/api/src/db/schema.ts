@@ -1,5 +1,7 @@
+import type { CanvasStateDTO } from '@skemic/shared';
 import {
   boolean,
+  jsonb,
   pgEnum,
   pgTable,
   text,
@@ -68,6 +70,10 @@ export const projects = pgTable('projects', {
   ownerId: text('owner_id')
     .notNull()
     .references(() => user.id, { onDelete: 'cascade' }),
+  canvasState: jsonb('canvas_state')
+    .$type<CanvasStateDTO>()
+    .notNull()
+    .default({ nodes: [], edges: [] }),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
 });

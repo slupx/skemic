@@ -1,3 +1,5 @@
+export * from './canvas.js';
+
 export type ProjectRole = 'owner' | 'editor' | 'viewer';
 export type InviteRole = 'editor' | 'viewer';
 

@@ -7,6 +7,10 @@ import {
 } from '@nestjs/common';
 import type {
   AcceptInviteResponseDTO,
+  CanvasEdge,
+  CanvasNode,
+  CanvasNodeType,
+  CanvasStateDTO,
   InvitePreviewDTO,
   InviteRole,
   ProjectDetailDTO,
@@ -52,6 +56,107 @@ function validateInviteRole(raw: unknown): InviteRole {
     throw new BadRequestException('Role must be either "editor" or "viewer"');
   }
   return raw;
+}
+
+const ALLOWED_NODE_TYPES = new Set<CanvasNodeType>([
+  'shape',
+  'erd',
+  'frame',
+  'text',
+  'sticky',
+]);
+const MAX_CANVAS_NODES = 2000;
+const MAX_CANVAS_EDGES = 4000;
+
+function validateCanvasState(raw: unknown): CanvasStateDTO {
+  if (!raw || typeof raw !== 'object') {
+    throw new BadRequestException('Invalid canvas payload');
+  }
+  const candidate = raw as { nodes?: unknown; edges?: unknown };
+  if (!Array.isArray(candidate.nodes) || !Array.isArray(candidate.edges)) {
+    throw new BadRequestException('Canvas state must contain nodes and edges arrays');
+  }
+  if (candidate.nodes.length > MAX_CANVAS_NODES || candidate.edges.length > MAX_CANVAS_EDGES) {
+    throw new BadRequestException('Canvas exceeds maximum element limits');
+  }
+
+  const nodes: CanvasNode[] = candidate.nodes.map((item) => {
+    if (!item || typeof item !== 'object') {
+      throw new BadRequestException('Invalid node entry');
+    }
+    const n = item as Record<string, unknown>;
+    if (
+      typeof n.id !== 'string' ||
+      n.id.length === 0 ||
+      n.id.length > 128 ||
+      typeof n.type !== 'string' ||
+      !ALLOWED_NODE_TYPES.has(n.type as CanvasNodeType)
+    ) {
+      throw new BadRequestException('Invalid node id or type');
+    }
+    const pos = n.position as Record<string, unknown> | undefined;
+    if (
+      !pos ||
+      typeof pos.x !== 'number' ||
+      !Number.isFinite(pos.x) ||
+      typeof pos.y !== 'number' ||
+      !Number.isFinite(pos.y)
+    ) {
+      throw new BadRequestException('Invalid node position');
+    }
+    if (!n.data || typeof n.data !== 'object') {
+      throw new BadRequestException('Invalid node data');
+    }
+
+    const clean: CanvasNode = {
+      id: n.id,
+      type: n.type as CanvasNodeType,
+      position: { x: pos.x, y: pos.y },
+      data: n.data as CanvasNode['data'],
+    };
+    if (typeof n.width === 'number' && Number.isFinite(n.width) && n.width > 0) {
+      clean.width = n.width;
+    }
+    if (typeof n.height === 'number' && Number.isFinite(n.height) && n.height > 0) {
+      clean.height = n.height;
+    }
+    if (typeof n.zIndex === 'number' && Number.isFinite(n.zIndex)) {
+      clean.zIndex = n.zIndex;
+    }
+    return clean;
+  });
+
+  const edges: CanvasEdge[] = candidate.edges.map((item) => {
+    if (!item || typeof item !== 'object') {
+      throw new BadRequestException('Invalid edge entry');
+    }
+    const e = item as Record<string, unknown>;
+    if (
+      typeof e.id !== 'string' ||
+      e.id.length === 0 ||
+      e.id.length > 128 ||
+      typeof e.source !== 'string' ||
+      typeof e.target !== 'string'
+    ) {
+      throw new BadRequestException('Invalid edge entry');
+    }
+    const clean: CanvasEdge = {
+      id: e.id,
+      source: e.source,
+      target: e.target,
+      sourceHandle: typeof e.sourceHandle === 'string' ? e.sourceHandle : null,
+      targetHandle: typeof e.targetHandle === 'string' ? e.targetHandle : null,
+    };
+    if (typeof e.label === 'string') {
+      clean.label = e.label.slice(0, 120);
+    }
+    if (e.styleType === 'bezier' || e.styleType === 'arrow' || e.styleType === 'dashed') {
+      clean.styleType = e.styleType;
+    }
+    return clean;
+  });
+
+  return { nodes, edges };
 }
 
 function maskEmail(email: string): string {
@@ -509,5 +614,43 @@ export class ProjectsService {
     }
 
     return { projectId: invite.projectId, role: currentRole };
+  }
+
+  async getCanvas(projectId: string, userId: string): Promise<CanvasStateDTO> {
+    await this.requireRole(projectId, userId, ['owner', 'editor', 'viewer']);
+
+    const [row] = await this.db
+      .select({ canvasState: projects.canvasState })
+      .from(projects)
+      .where(eq(projects.id, projectId))
+      .limit(1);
+
+    if (!row) {
+      throw new NotFoundException('Project not found');
+    }
+
+    return row.canvasState ?? { nodes: [], edges: [] };
+  }
+
+  async saveCanvas(
+    projectId: string,
+    userId: string,
+    rawState: unknown,
+  ): Promise<{ savedAt: string }> {
+    await this.requireRole(projectId, userId, ['owner', 'editor']);
+    const canvasState = validateCanvasState(rawState);
+    const now = new Date();
+
+    const updated = await this.db
+      .update(projects)
+      .set({ canvasState, updatedAt: now })
+      .where(eq(projects.id, projectId))
+      .returning({ id: projects.id });
+
+    if (updated.length === 0) {
+      throw new NotFoundException('Project not found');
+    }
+
+    return { savedAt: now.toISOString() };
   }
 }

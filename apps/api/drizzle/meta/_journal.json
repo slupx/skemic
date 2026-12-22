@@ -8,6 +8,13 @@
       "when": 1797953373862,
       "tag": "0000_large_cyclops",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797953807090,
+      "tag": "0001_daily_nemesis",
+      "breakpoints": true
     }
   ]
 }

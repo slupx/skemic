@@ -12,3 +12,7 @@
   background-image: radial-gradient(circle, #e7e7eb 2px, transparent 2px);
   background-size: 28px 28px;
 }
+
+.react-flow__edgelabel-renderer {
+  z-index: 1000 !important;
+}

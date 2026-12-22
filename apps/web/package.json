@@ -12,11 +12,13 @@
   "dependencies": {
     "@skemic/shared": "workspace:*",
     "@tanstack/react-query": "^5.76.1",
+    "@xyflow/react": "^12.6.0",
     "better-auth": "^1.2.8",
     "lucide-react": "^0.511.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "react-router": "^7.6.0"
+    "react-router": "^7.6.0",
+    "zustand": "^5.0.4"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.7",

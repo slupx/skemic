@@ -93,4 +93,20 @@ export class ProjectsController {
   ) {
     return this.projectsService.revokeInvite(id, session.user.id, inviteId);
   }
+
+  @Get(':id/canvas')
+  @Header('Cache-Control', 'no-store')
+  getCanvas(@CurrentSession() session: AuthSession, @Param('id') id: string) {
+    return this.projectsService.getCanvas(id, session.user.id);
+  }
+
+  @Patch(':id/canvas')
+  @Header('Cache-Control', 'no-store')
+  saveCanvas(
+    @CurrentSession() session: AuthSession,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
+    return this.projectsService.saveCanvas(id, session.user.id, body);
+  }
 }

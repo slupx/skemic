@@ -1,0 +1,1 @@
+ALTER TABLE "projects" ADD COLUMN "canvas_state" jsonb DEFAULT '{"nodes":[],"edges":[]}'::jsonb NOT NULL;
